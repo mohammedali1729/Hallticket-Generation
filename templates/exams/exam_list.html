@@ -1,0 +1,130 @@
+<!-- exams/templates/exams/exam_list.html -->
+{% extends 'base.html' %}
+
+{% block title %}Exams - Hall Ticket Management System{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+        <li class="breadcrumb-item active">Exams</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Exams</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="{% url 'exams:exam_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Create Exam
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Search Form -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                {{ search_form.search }}
+            </div>
+            <div class="col-md-2">
+                {{ search_form.academic_year }}
+            </div>
+            <div class="col-md-2">
+                {{ search_form.department }}
+            </div>
+            <div class="col-md-2">
+                {{ search_form.exam_type }}
+            </div>
+            <div class="col-md-2">
+                {{ search_form.status }}
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Exams Table -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Type</th>
+                        <th>Department</th>
+                        <th>Dates</th>
+                        <th>Registrations</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exam in exams %}
+                    <tr>
+                        <td>
+                            <div>
+                                <strong>{{ exam.title }}</strong><br>
+                                <small class="text-muted">{{ exam.academic_year.year }}</small>
+                            </div>
+                        </td>
+                        <td>{{ exam.exam_type.name }}</td>
+                        <td>{{ exam.department.name }}</td>
+                        <td>
+                            <div>
+                                <strong>Start:</strong> {{ exam.start_date|date:"M d, Y" }}<br>
+                                <strong>End:</strong> {{ exam.end_date|date:"M d, Y" }}
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-info">{{ exam.registered_students }} Students</span>
+                        </td>
+                        <td>
+                            <span class="badge 
+                                {% if exam.status == 'scheduled' %}bg-warning
+                                {% elif exam.status == 'ongoing' %}bg-info
+                                {% elif exam.status == 'completed' %}bg-success
+                                {% else %}bg-secondary
+                                {% endif %}">
+                                {{ exam.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a href="{% url 'exams:exam_detail' exam.pk %}" class="btn btn-sm btn-outline-info">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{% url 'exams:exam_edit' exam.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center">
+                            <div class="py-4">
+                                <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">No exams found.</p>
+                                <a href="{% url 'exams:exam_create' %}" class="btn btn-primary">
+                                    Create First Exam
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

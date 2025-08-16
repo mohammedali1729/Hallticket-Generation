@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}{{ view.object.pk|default:"Create User" }} - Hall Ticket Management{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'accounts:user_list' %}">Users</a></li>
+    <li class="breadcrumb-item active" aria-current="page">
+        {% if view.object.pk %}Edit User{% else %}Create User{% endif %}
+    </li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card p-4">
+    <h4 class="mb-3">{% if view.object.pk %}Edit User{% else %}Create User{% endif %}</h4>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save"></i> Save
+        </button>
+        <a href="{% url 'accounts:user_list' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

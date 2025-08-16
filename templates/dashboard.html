@@ -1,0 +1,369 @@
+<!-- templates/dashboard.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Hall Ticket Management System{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item active">Dashboard</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Dashboard</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="{% url 'halltickets:generate_halltickets' %}" class="btn btn-primary">
+                <i class="fas fa-magic"></i> Generate Hall Tickets
+            </a>
+        </div>
+        <!-- User Info and Logout Button -->
+        <div class="btn-group">
+            <div class="dropdown">
+                <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-user"></i> {{ user.username }}
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                    <li><h6 class="dropdown-header">Hello, {{ user.get_full_name|default:user.username }}!</h6></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <form method="post" action="/accounts/logout/" style="margin: 0;">
+                            {% csrf_token %}
+                            <button type="submit" class="dropdown-item" style="border: none; background: none; width: 100%; text-align: left;">
+                                <i class="fas fa-sign-out-alt me-2"></i>Logout
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Students</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_students }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-user-graduate fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Active Students</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ active_students }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-user-check fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Total Exams</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_exams }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-clipboard-list fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Upcoming Exams</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ upcoming_exams }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-calendar-alt fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hall Ticket Statistics -->
+<div class="row mb-4">
+    <div class="col-xl-6 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Hall Tickets</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_hall_tickets }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-id-card fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-6 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Generated Tickets</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ generated_hall_tickets }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row">
+    <!-- Recent Hall Tickets -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">Recent Hall Tickets</h6>
+                <a href="{% url 'halltickets:hallticket_list' %}" class="btn btn-sm btn-primary">View All</a>
+            </div>
+            <div class="card-body">
+                {% if recent_hall_tickets %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Exam</th>
+                                <th>Status</th>
+                                <th>Generated</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ticket in recent_hall_tickets %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        {% if ticket.student.photo %}
+                                        <img src="{{ ticket.student.photo.url }}" alt="" class="rounded-circle me-2" style="width: 30px; height: 30px; object-fit: cover;">
+                                        {% endif %}
+                                        <div>
+                                            <div class="fw-bold">{{ ticket.student.get_full_name }}</div>
+                                            <small class="text-muted">{{ ticket.student.roll_number }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div>{{ ticket.exam.title }}</div>
+                                    <small class="text-muted">{{ ticket.exam.start_date }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge badge-status-{{ ticket.status }}">
+                                        {{ ticket.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if ticket.generated_at %}
+                                        {{ ticket.generated_at|date:"M d, Y" }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-id-card fa-3x text-gray-300 mb-3"></i>
+                    <p class="text-muted">No hall tickets generated yet.</p>
+                    <a href="{% url 'halltickets:generate_halltickets' %}" class="btn btn-primary">
+                        Generate First Hall Ticket
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Exams -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">Recent Exams</h6>
+                <a href="{% url 'exams:exam_list' %}" class="btn btn-sm btn-primary">View All</a>
+            </div>
+            <div class="card-body">
+                {% if recent_exams %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Exam Title</th>
+                                <th>Type</th>
+                                <th>Start Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for exam in recent_exams %}
+                            <tr>
+                                <td>
+                                    <div>{{ exam.title }}</div>
+                                    <small class="text-muted">{{ exam.academic_year.year }}</small>
+                                </td>
+                                <td>{{ exam.exam_type.name }}</td>
+                                <td>{{ exam.start_date|date:"M d, Y" }}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if exam.status == 'scheduled' %}badge-warning
+                                        {% elif exam.status == 'ongoing' %}badge-info
+                                        {% elif exam.status == 'completed' %}badge-success
+                                        {% else %}badge-secondary
+                                        {% endif %}">
+                                        {{ exam.get_status_display }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-clipboard-list fa-3x text-gray-300 mb-3"></i>
+                    <p class="text-muted">No exams scheduled yet.</p>
+                    <a href="{% url 'exams:exam_create' %}" class="btn btn-primary">
+                        Schedule First Exam
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Quick Actions</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'students:student_create' %}" class="btn btn-outline-primary btn-block h-100">
+                            <i class="fas fa-user-plus fa-2x mb-2"></i><br>
+                            Add New Student
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'exams:exam_create' %}" class="btn btn-outline-success btn-block h-100">
+                            <i class="fas fa-plus-circle fa-2x mb-2"></i><br>
+                            Create New Exam
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'halltickets:generate_halltickets' %}" class="btn btn-outline-info btn-block h-100">
+                            <i class="fas fa-magic fa-2x mb-2"></i><br>
+                            Generate Hall Tickets
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'students:student_import' %}" class="btn btn-outline-warning btn-block h-100">
+                            <i class="fas fa-file-import fa-2x mb-2"></i><br>
+                            Import Students
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .border-left-primary {
+        border-left: 0.25rem solid #4e73df !important;
+    }
+    .border-left-success {
+        border-left: 0.25rem solid #1cc88a !important;
+    }
+    .border-left-info {
+        border-left: 0.25rem solid #36b9cc !important;
+    }
+    .border-left-warning {
+        border-left: 0.25rem solid #f6c23e !important;
+    }
+    .text-gray-800 {
+        color: #5a5c69 !important;
+    }
+    .text-gray-300 {
+        color: #dddfeb !important;
+    }
+    .btn-block {
+        display: block;
+        width: 100%;
+        text-align: center;
+        padding: 20px;
+    }
+    .card {
+        transition: transform 0.2s;
+    }
+    .card:hover {
+        transform: translateY(-2px);
+    }
+    
+    /* Dropdown styling */
+    .dropdown-menu {
+        border: 1px solid #e3e6f0;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+    }
+    
+    .dropdown-item {
+        padding: 0.5rem 1rem;
+        transition: all 0.3s;
+    }
+    
+    .dropdown-item:hover {
+        background-color: #f8f9fc;
+    }
+    
+    .dropdown-header {
+        color: #858796;
+        font-weight: 800;
+        font-size: 0.8rem;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,128 @@
+<!-- halltickets/templates/halltickets/hallticket_list.html -->
+{% extends 'base.html' %}
+
+{% block title %}Hall Tickets - Hall Ticket Management System{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+        <li class="breadcrumb-item active">Hall Tickets</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Hall Tickets</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="{% url 'halltickets:generate_halltickets' %}" class="btn btn-primary">
+                <i class="fas fa-magic"></i> Generate Hall Tickets
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped datatable">
+                <thead>
+                    <tr>
+                        <th>Hall Ticket No</th>
+                        <th>Student</th>
+                        <th>Exam</th>
+                        <th>Status</th>
+                        <th>Generated</th>
+                        <th>Downloads</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ticket in hall_tickets %}
+                    <tr>
+                        <td>{{ ticket.hall_ticket_number }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                {% if ticket.student.photo %}
+                                <img src="{{ ticket.student.photo.url }}" alt="" 
+                                     class="rounded-circle me-2" style="width: 30px; height: 30px; object-fit: cover;">
+                                {% endif %}
+                                <div>
+                                    <div class="fw-bold">{{ ticket.student.get_full_name }}</div>
+                                    <small class="text-muted">{{ ticket.student.roll_number }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div>{{ ticket.exam.title }}</div>
+                            <small class="text-muted">{{ ticket.exam.start_date|date:"M d, Y" }}</small>
+                        </td>
+                        <td>
+                            <span class="badge badge-status-{{ ticket.status }}">
+                                {{ ticket.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if ticket.generated_at %}
+                                {{ ticket.generated_at|date:"M d, Y H:i" }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>{{ ticket.download_count }}</td>
+                        <td>
+                            {% if ticket.status == 'generated' %}
+                            <a href="{% url 'halltickets:download_hall_ticket' ticket.id %}" 
+                               class="btn btn-sm btn-success">
+                                <i class="fas fa-download"></i> Download
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center">
+                            <div class="py-4">
+                                <i class="fas fa-id-card fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">No hall tickets generated yet.</p>
+                                <a href="{% url 'halltickets:generate_halltickets' %}" class="btn btn-primary">
+                                    Generate First Hall Ticket
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %} crispy form %}
+                
+                <div class="text-center mt-3">
+                    <small class="text-muted">
+                        Forgot your password? Contact administrator.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+    }
+    .card {
+        margin-top: 100px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        border: none;
+        border-radius: 15px;
+    }
+</style>
+{% endblock %}

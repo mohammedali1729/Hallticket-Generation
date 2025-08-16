@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}
+    {% if object %}Edit Student{% else %}Add Student{% endif %} - Hall Ticket Management System
+{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'students:student_list' %}">Students</a></li>
+        <li class="breadcrumb-item active">
+            {% if object %}Edit Student{% else %}Add Student{% endif %}
+        </li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>
+                    <i class="fas fa-user-graduate"></i>
+                    {% if object %}Edit Student - {{ object.get_full_name }}{% else %}Add New Student{% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                {% crispy form %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Filter courses based on department
+    $('#id_department').change(function() {
+        var departmentId = $(this).val();
+        if (departmentId) {
+            $.ajax({
+                url: '{% url "students:get_courses" %}',
+                data: {'department_id': departmentId},
+                success: function(data) {
+                    $('#id_course').html('<option value="">Select Course</option>');
+                    $.each(data.courses, function(index, course) {
+                        $('#id_course').append('<option value="' + course.id + '">' + course.name + '</option>');
+                    });
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

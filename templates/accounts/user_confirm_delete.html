@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Delete User - Hall Ticket Management{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'accounts:user_list' %}">Users</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Delete User</li>
+  </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card p-4">
+    <h4 class="text-danger">Delete User</h4>
+    <p>Are you sure you want to delete <strong>{{ object.username }}</strong>?</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">
+            <i class="fas fa-trash"></i> Yes, delete
+        </button>
+        <a href="{% url 'accounts:user_list' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

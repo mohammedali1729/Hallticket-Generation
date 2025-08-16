@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Import Students{% endblock %}
+{% block content %}
+<h2>Import Students from CSV</h2>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit" class="btn btn-primary">Upload</button>
+  <a href="{% url 'students:student_list' %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

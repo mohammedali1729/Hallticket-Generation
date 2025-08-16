@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ student.get_full_name }} - Hall Ticket Management System{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'students:student_list' %}">Students</a></li>
+        <li class="breadcrumb-item active">{{ student.get_full_name }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5><i class="fas fa-user-graduate"></i> Student Details</h5>
+                <a href="{% url 'students:student_edit' student.pk %}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-edit"></i> Edit
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <td><strong>Roll Number:</strong></td>
+                                <td>{{ student.roll_number }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Registration Number:</strong></td>
+                                <td>{{ student.registration_number|default:"N/A" }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Full Name:</strong></td>
+                                <td>{{ student.get_full_name }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Father's Name:</strong></td>
+                                <td>{{ student.father_name|default:"N/A" }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Mother's Name:</strong></td>
+                                <td>{{ student.mother_name|default:"N/A" }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Date of Birth:</strong></td>
+                                <td>{{ student.date_of_birth|date:"M d, Y" }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Gender:</strong></td>
+                                <td>{{ student.get_gender_display }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <td><strong>Email:</strong></td>
+                                <td>{{ student.email }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Phone:</strong></td>
+                                <td>{{ student.phone_number }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Department:</strong></td>
+                                <td>{{ student.department.name }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Course:</strong></td>
+                                <td>{{ student.course.name }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Current Year:</strong></td>
+                                <td>{{ student.get_current_year_display }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Academic Year:</strong></td>
+                                <td>{{ student.academic_year.year }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Admission Date:</strong></td>
+                                <td>{{ student.admission_date|date:"M d, Y" }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="mt-3">
+                    <strong>Address:</strong>
+                    <p>{{ student.address }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Hall Tickets -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5><i class="fas fa-id-card"></i> Hall Tickets</h5>
+            </div>
+            <div class="card-body">
+                {% if student.hallticket_set.exists %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Exam</th>
+                                <th>Hall Ticket No</th>
+                                <th>Status</th>
+                                <th>Generated</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for hall_ticket in student.hallticket_set.all %}
+                            <tr>
+                                <td>{{ hall_ticket.exam.title }}</td>
+                                <td>{{ hall_ticket.hall_ticket_number }}</td>
+                                <td>
+                                    <span class="badge badge-status-{{ hall_ticket.status }}">
+                                        {{ hall_ticket.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if hall_ticket.generated_at %}
+                                        {{ hall_ticket.generated_at|date:"M d, Y" }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if hall_ticket.status == 'generated' %}
+                                    <a href="{% url 'halltickets:download_hall_ticket' hall_ticket.id %}" 
+                                       class="btn btn-sm btn-success">
+                                        <i class="fas fa-download"></i> Download
+                                    </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-3">
+                    <i class="fas fa-id-card fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No hall tickets generated yet.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-camera"></i> Photo</h5>
+            </div>
+            <div class="card-body text-center">
+                {% if student.photo %}
+                    <img src="{{ student.photo.url }}" alt="{{ student.get_full_name }}" 
+                         class="img-fluid rounded" style="max-width: 200px;">
+                {% else %}
+                    <div class="bg-secondary text-white rounded d-flex align-items-center justify-content-center mx-auto" 
+                         style="width: 150px; height: 150px; font-size: 48px;">
+                        {{ student.first_name.0 }}{{ student.last_name.0 }}
+                    </div>
+                    <p class="text-muted mt-2">No photo uploaded</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-info-circle"></i> Quick Stats</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h4 class="text-primary">{{ student.studentexamregistration_set.count }}</h4>
+                        <small class="text-muted">Exam Registrations</small>
+                    </div>
+                    <div class="col-6">
+                        <h4 class="text-success">{{ student.hallticket_set.filter.status='generated'.count }}</h4>
+                        <small class="text-muted">Hall Tickets</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
